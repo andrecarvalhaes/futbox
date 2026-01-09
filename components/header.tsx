@@ -32,7 +32,7 @@ export function Header() {
     return () => subscription.unsubscribe()
   }, [supabase])
 
-  // Close search on ESC key or click outside
+  // Close search on ESC key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && searchOpen) {
@@ -41,20 +41,10 @@ export function Header() {
       }
     }
 
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement
-      if (searchOpen && !target.closest('.search-container') && !target.closest('.search-button')) {
-        setSearchOpen(false)
-        setSearchQuery('')
-      }
-    }
-
     document.addEventListener('keydown', handleEscape)
-    document.addEventListener('mousedown', handleClickOutside)
 
     return () => {
       document.removeEventListener('keydown', handleEscape)
-      document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [searchOpen])
 
@@ -85,10 +75,12 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation - E-commerce Style */}
-          <div className="hidden lg:flex items-center flex-1 justify-center relative">
-            {/* Navigation Menu Items - Hidden when search is open */}
-            {!searchOpen && (
-              <nav className="flex items-center gap-1 animate-in fade-in slide-in-from-left duration-300">
+          <div className="hidden lg:flex items-center flex-1 justify-center overflow-hidden">
+            <div className="flex items-center gap-1 w-full justify-center transition-all duration-300 ease-in-out">
+              {/* Navigation Menu Items - Shrink when search is open */}
+              <nav className={`flex items-center gap-1 transition-all duration-300 ease-in-out ${
+                searchOpen ? 'opacity-0 w-0 pointer-events-none' : 'opacity-100 w-auto'
+              }`}>
                 {/* Box Misterioso with Dropdown */}
                 <div
                   className="relative"
@@ -151,12 +143,12 @@ export function Header() {
                   Retrô
                 </Link>
               </nav>
-            )}
 
-            {/* Search Bar - Slides in when search is open */}
-            {searchOpen && (
-              <div className="search-container absolute inset-0 flex items-center px-4 animate-in fade-in slide-in-from-right duration-300">
-                <form onSubmit={handleSearch} className="flex gap-2 w-full max-w-3xl mx-auto">
+              {/* Search Bar - Expands when search is open */}
+              <div className={`search-container transition-all duration-300 ease-in-out ${
+                searchOpen ? 'opacity-100 w-full max-w-3xl' : 'opacity-0 w-0 pointer-events-none'
+              }`}>
+                <form onSubmit={handleSearch} className="flex gap-2 w-full">
                   <div className="flex-1 relative">
                     <input
                       type="text"
@@ -174,9 +166,21 @@ export function Header() {
                   >
                     Buscar
                   </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setSearchOpen(false)
+                      setSearchQuery('')
+                    }}
+                    className="border-white/40 text-white hover:bg-white hover:text-primary whitespace-nowrap"
+                  >
+                    Cancelar
+                  </Button>
                 </form>
               </div>
-            )}
+            </div>
           </div>
 
           {/* Desktop Actions - E-commerce Icons */}
